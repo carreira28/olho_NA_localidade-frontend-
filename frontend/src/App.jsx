@@ -12,6 +12,8 @@ import OcorrenciasFuncionario from "./pages/OcorrenciasFuncionario.jsx";
 import DetalheOcorrenciaFuncionario from "./pages/DetalheOcorrenciaFuncionario.jsx";
 import CategoriasAdmin from "./pages/CategoriasAdmin.jsx";
 import DepartamentosAdmin from "./pages/DepartamentosAdmin.jsx";
+import GestaoDepartamentos from "./pages/GestaoDepartamentos.jsx";
+import GestaoUtilizadores from "./pages/GestaoUtilizadores.jsx";
 
 export default function App() {
   return (
@@ -21,25 +23,28 @@ export default function App() {
       <Route path="/registo" element={<Registo />} />
       <Route path="/nao-autorizado" element={<SemPermissoes />} />
 
-      <Route element={<RotaProtegida tipo="cidadao" />}>
+      <Route element={<RotaProtegida perfil="cidadao" />}>
         <Route path="/OcorrenciasCidadao" element={<OcorrenciasCidadao />} />
         <Route path="/reportar" element={<ReportarOcorrencia />} />
         <Route path="/ocorrencias/:id" element={<DetalheOcorrencia />} />
       </Route>
 
-      <Route>
-        <Route element={<RotaProtegida tipo="administrador" />} />
+      <Route element={<RotaProtegida perfil="administrador" />}>
         <Route path="/admin/Ocorrencias" element={<OcorrenciasAdmin />} />
-        <Route path="/admin/departamentos" element={<DepartamentosAdmin />} />
         <Route
           path="/admin/Ocorrencia/:id"
           element={<DetalheOcorrenciaManagement />}
         />
         <Route path="/admin/categorias" element={<CategoriasAdmin />} />
+        <Route path="/admin/departamentos" element={<DepartamentosAdmin />} />
+        <Route
+          path="/admin/departamentos/:id"
+          element={<GestaoDepartamentos />}
+        />
+        <Route path="/admin/utilizadores" element={<GestaoUtilizadores />} />
       </Route>
 
-      <Route>
-        <Route element={<RotaProtegida tipo="funcionario" />} />
+      <Route element={<RotaProtegida perfil="funcionario" />}>
         <Route
           path="/funcionario/ocorrencias"
           element={<OcorrenciasFuncionario />}
@@ -49,9 +54,8 @@ export default function App() {
           element={<DetalheOcorrenciaFuncionario />}
         />
       </Route>
+
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
-
-    
   );
 }

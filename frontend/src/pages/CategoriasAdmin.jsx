@@ -202,6 +202,7 @@ export default function CategoriasAdmin() {
                       <input
                         id="c-nome"
                         type="text"
+                        placeholder="Nome"
                         value={form.tipo_categoria}
                         onChange={(e) =>
                           setForm({ ...form, tipo_categoria: e.target.value })

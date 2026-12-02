@@ -75,7 +75,7 @@ export default function Reportar() {
     setAEnviar(true);
     try {
       await api("/api/problema", { method: "POST", body: formData });
-      navigate("/ocorrencias");
+      navigate("/OcorrenciasCidadao");
     } catch (err) {
       setErro(err.message);
       setAEnviar(false);

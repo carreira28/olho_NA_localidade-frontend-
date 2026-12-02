@@ -661,3 +661,26 @@ td small {
   gap: 1.5rem;
   align-items: start;
 }
+
+.cartao button {
+  margin-top: 10px;
+}
+.item-lista {
+  padding: 0.7rem 0.8rem;
+  margin-bottom: 0.6rem;
+  background: white;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.funcionario-linha {
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--borda);
+}
+
+.funcionario-linha small {
+  display: block;
+  color: var(--cinza-texto);
+}

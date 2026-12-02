@@ -1,8 +1,10 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import { terminarSessao } from "../utils/sessao.js";
 import { TiThListOutline } from "react-icons/ti";
-import { FiPlusCircle } from "react-icons/fi";
 import { IoIosLogOut } from "react-icons/io";
+import { HiOutlineUserGroup } from "react-icons/hi2";
+import { IoPricetagsOutline } from "react-icons/io5";
+import { FaUser } from "react-icons/fa";
 
 const classeMenu = ({ isActive }) =>
   isActive ? "menu-item ativo" : "menu-item";
@@ -23,17 +25,17 @@ export default function BarraLateral() {
           </NavLink>
 
           <NavLink to="/admin/categorias" className={classeMenu}>
-            <FiPlusCircle />
+            <IoPricetagsOutline />
             <span>Categorias</span>
           </NavLink>
 
-          <NavLink to="/" className={classeMenu}>
-            <FiPlusCircle />
+          <NavLink to="/admin/utilizadores" className={classeMenu}>
+            <FaUser />
             <span>Utilizadores</span>
           </NavLink>
 
           <NavLink to="/admin/departamentos" className={classeMenu}>
-            <FiPlusCircle />
+            <HiOutlineUserGroup />
             <span>Departamentos</span>
           </NavLink>
         </nav>

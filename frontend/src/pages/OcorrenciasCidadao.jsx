@@ -9,7 +9,6 @@ const TIPO_VALIDACAO = "VALIDACAO";
 const TIPO_RESOLUCAO = "RESOLUCAO";
 const ESTADOS_VALIDACAO = ["Pendente", "Validada", "Rejeitada"];
 
-//class css correspondente
 const CLASSE_CHIP = {
   PENDENTE: "chip-aviso",
   VALIDADA: "chip-ok",

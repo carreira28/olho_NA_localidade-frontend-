@@ -1,20 +1,18 @@
 import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { api } from "../api.js";
 import BarraLateralAdmin from "../components/BarraLateralAdmin.jsx";
 import BarraTopo from "../components/BarraTopo.jsx";
 
-const MODO_CRIAR = "criar";
-const MODO_EDITAR = "editar";
-
 export default function DepartamentosAdmin() {
+  const navigate = useNavigate();
+
   const [departamentos, setDepartamentos] = useState([]);
   const [pesquisa, setPesquisa] = useState("");
 
   const [aCarregar, setACarregar] = useState(true);
   const [erro, setErro] = useState("");
 
-  const [modo, setModo] = useState(MODO_CRIAR);
-  const [selecionado, setSelecionado] = useState(null);
   const [nome, setNome] = useState("");
   const [aGuardar, setAGuardar] = useState(false);
   const [erroForm, setErroForm] = useState("");
@@ -42,16 +40,7 @@ export default function DepartamentosAdmin() {
     );
   }, [departamentos, pesquisa]);
 
-  const abrirEditar = (departamento) => {
-    setModo(MODO_EDITAR);
-    setSelecionado(departamento);
-    setNome(departamento.nome_departamento);
-    setErroForm("");
-  };
-
-  const cancelar = () => {
-    setModo(MODO_CRIAR);
-    setSelecionado(null);
+  const limpar = () => {
     setNome("");
     setErroForm("");
   };
@@ -65,23 +54,14 @@ export default function DepartamentosAdmin() {
       return;
     }
 
-    const corpo = { nome_departamento: nome.trim() };
-
     setAGuardar(true);
     try {
-      if (modo === MODO_CRIAR) {
-        await api("/gestaoDepartamento/departamento", {
-          method: "POST",
-          body: corpo,
-        });
-      } else {
-        await api(
-          `/gestaoDepartamento/departamento/${selecionado.id_departamento}`,
-          { method: "PATCH", body: corpo },
-        );
-      }
+      await api("/gestaoDepartamento/departamento", {
+        method: "POST",
+        body: { nome_departamento: nome.trim() },
+      });
       await carregar();
-      cancelar();
+      limpar();
     } catch (err) {
       setErroForm(err.message);
     } finally {
@@ -138,7 +118,11 @@ export default function DepartamentosAdmin() {
                           <button
                             type="button"
                             className="btn-secundario"
-                            onClick={() => abrirEditar(d)}
+                            onClick={() =>
+                              navigate(
+                                `/admin/departamentos/${d.id_departamento}`,
+                              )
+                            }
                           >
                             Editar
                           </button>
@@ -152,17 +136,14 @@ export default function DepartamentosAdmin() {
 
             <aside className="painel-lateral-form">
               <form className="cartao" onSubmit={guardar}>
-                <h3 className="cartao-titulo">
-                  {modo === MODO_CRIAR
-                    ? "Novo Departamento"
-                    : "Editar Departamento"}
-                </h3>
+                <h3 className="cartao-titulo">Novo Departamento</h3>
 
                 <div className="campo">
                   <label htmlFor="d-nome">Nome</label>
                   <input
                     id="d-nome"
                     type="text"
+                    placeholder="Nome"
                     value={nome}
                     onChange={(e) => setNome(e.target.value)}
                   />
@@ -176,19 +157,15 @@ export default function DepartamentosAdmin() {
                     className="btn-auth btn-pequeno"
                     disabled={aGuardar}
                   >
-                    {aGuardar
-                      ? "A guardar…"
-                      : modo === MODO_CRIAR
-                        ? "+ Novo departamento"
-                        : "Guardar departamento"}
+                    {aGuardar ? "A guardar…" : "+ Novo departamento"}
                   </button>
                   <button
                     type="button"
                     className="btn-cancelar"
-                    onClick={cancelar}
+                    onClick={limpar}
                     disabled={aGuardar}
                   >
-                    Cancelar
+                    Limpar
                   </button>
                 </div>
               </form>
