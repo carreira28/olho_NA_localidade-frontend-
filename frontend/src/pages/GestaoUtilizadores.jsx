@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { api } from "../api.js";
 import BarraLateralAdmin from "../components/BarraLateralAdmin.jsx";
 import BarraTopo from "../components/BarraTopo.jsx";
@@ -74,6 +75,7 @@ function ChipEstado({ estado }) {
 }
 
 export default function GestaoUtilizadores() {
+  const navigate = useNavigate();
   const eu = lerUtilizador();
 
   const [utilizadores, setUtilizadores] = useState([]);
@@ -198,7 +200,11 @@ export default function GestaoUtilizadores() {
         <main className="painel-conteudo">
           <div className="painel-topo">
             <h2>Utilizadores</h2>
-            <button type="button" className="btn-auth btn-pequeno">
+            <button
+              type="button"
+              className="btn-auth btn-pequeno"
+              onClick={() => navigate("/admin/utilizadores/novo")}
+            >
               + Novo funcionário
             </button>
           </div>
