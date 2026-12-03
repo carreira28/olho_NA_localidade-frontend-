@@ -14,6 +14,7 @@ import CategoriasAdmin from "./pages/CategoriasAdmin.jsx";
 import DepartamentosAdmin from "./pages/DepartamentosAdmin.jsx";
 import GestaoDepartamentos from "./pages/GestaoDepartamentos.jsx";
 import GestaoUtilizadores from "./pages/GestaoUtilizadores.jsx";
+import NovoFuncionario from "./pages/NovoFuncionario.jsx";
 
 export default function App() {
   return (
@@ -31,6 +32,7 @@ export default function App() {
 
       <Route element={<RotaProtegida perfil="administrador" />}>
         <Route path="/admin/Ocorrencias" element={<OcorrenciasAdmin />} />
+        <Route path="/admin/utilizadores/novo" element={<NovoFuncionario />} />
         <Route
           path="/admin/Ocorrencia/:id"
           element={<DetalheOcorrenciaManagement />}
@@ -57,5 +59,7 @@ export default function App() {
 
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
+
+    
   );
 }
