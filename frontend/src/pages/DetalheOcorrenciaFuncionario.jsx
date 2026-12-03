@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { FiArrowLeft, FiImage } from "react-icons/fi";
 import { api } from "../api.js";
-import BarraLateralAdmin from "../components/BarraLateralAdmin.jsx";
+import BarraLateralFuncionario from "../components/BarraLateralFuncionario.jsx";
 import BarraTopo from "../components/BarraTopo.jsx";
 import { lerUtilizador } from "../utils/sessao.js";
 
@@ -102,7 +102,7 @@ export default function DetalheOcorrencia() {
 
   return (
     <div className="painel">
-      <BarraLateralAdmin />
+      <BarraLateralFuncionario />
 
       <div className="painel-principal">
         <BarraTopo />
