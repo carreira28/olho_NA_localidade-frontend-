@@ -4,6 +4,7 @@ import { FiArrowLeft, FiImage } from "react-icons/fi";
 import { api } from "../api.js";
 import BarraLateralFuncionario from "../components/BarraLateralFuncionario.jsx";
 import BarraTopo from "../components/BarraTopo.jsx";
+import { FaSave } from "react-icons/fa";
 
 const TIPO_VALIDACAO = "VALIDACAO";
 const TIPO_RESOLUCAO = "RESOLUCAO";
@@ -252,6 +253,7 @@ export default function DetalheOcorrencia() {
                             disabled={aAvancar}
                             onClick={avancarEstado}
                           >
+                            <FaSave />
                             {aAvancar ? "A guardar…" : passo.botao}
                           </button>
                         </div>

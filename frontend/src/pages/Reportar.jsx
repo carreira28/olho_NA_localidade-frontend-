@@ -44,8 +44,8 @@ export default function Reportar() {
   function escolherFotos(e) {
     const novas = Array.from(e.target.files);
     e.target.value = "";
-    if (fotos.length + novas.length > 4) {
-      return setErro(`Podes anexar no máximo 4 fotografias.`);
+    if (fotos.length + novas.length > 3) {
+      return setErro(`Podes anexar no máximo 3 fotografias.`);
     }
     setErro("");
     setFotos([...fotos, ...novas]);
@@ -166,7 +166,7 @@ export default function Reportar() {
                   onChange={escolherFotos}
                 />
                 <span>
-                  Clica para adicionar fotografias (máx. 4 fotos, 4 MB cada)
+                  Clica para adicionar fotografias (máx. 3 fotos, 4 MB cada)
                 </span>
               </label>
 
