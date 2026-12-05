@@ -4,7 +4,6 @@ import { FiArrowLeft, FiImage } from "react-icons/fi";
 import { api } from "../api.js";
 import BarraLateralFuncionario from "../components/BarraLateralFuncionario.jsx";
 import BarraTopo from "../components/BarraTopo.jsx";
-import { lerUtilizador } from "../utils/sessao.js";
 
 const TIPO_VALIDACAO = "VALIDACAO";
 const TIPO_RESOLUCAO = "RESOLUCAO";
@@ -29,13 +28,32 @@ const CLASSE_CHIP_NAME = {
   RESOLVIDA: "Resolvida",
 };
 
-const name = (texto) => CLASSE_CHIP_NAME[texto] ?? texto;
-
 const TITULO_EVENTO = {
   PENDENTE: "Ocorrência submetida",
   VALIDADA: "Ocorrência validada",
   REJEITADA: "Ocorrência rejeitada",
+  EM_ANALISE: "Em análise",
+  EM_RESOLUCAO: "Em resolução",
+  RESOLVIDA: "Ocorrência resolvida",
 };
+
+const PASSOS = {
+  NAO_INICIADA: {
+    proximo: "EM ANALISE",
+    botao: "Iniciar análise",
+  },
+
+  "EM ANALISE": {
+    proximo: "EM RESOLUCAO",
+    botao: "Iniciar Resolução",
+  },
+
+  "EM RESOLUCAO": {
+    proximo: "RESOLVIDA",
+    botao: "Marcar como resolvida",
+  },
+};
+const name = (texto) => CLASSE_CHIP_NAME[texto] ?? texto;
 
 const estadoAtual = (historico = [], tipo) =>
   historico.find((h) => h.estado.tipo.nome_tipo === tipo)?.estado.nome_estado ??
@@ -43,8 +61,7 @@ const estadoAtual = (historico = [], tipo) =>
 
 const formatarDataHora = (valor) => {
   const d = new Date(valor);
-  const data = d.toLocaleDateString("pt-PT");
-  return `${data}`;
+  return d.toLocaleDateString("pt-PT");
 };
 
 function Chip({ texto }) {
@@ -75,24 +92,26 @@ function Mapa({ latitude, longitude }) {
 export default function DetalheOcorrencia() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const utilizador = lerUtilizador();
 
   const [problema, setProblema] = useState(null);
   const [aCarregar, setACarregar] = useState(true);
   const [erro, setErro] = useState("");
+  const [versao, setVersao] = useState(0);
+  const [aAvancar, setAAvancar] = useState(false);
+  const [erroEstado, setErroEstado] = useState("");
 
   useEffect(() => {
     api(`/api/gestao/problemas/${id}`)
       .then(setProblema)
       .catch((e) => setErro(e.message))
       .finally(() => setACarregar(false));
-  }, [id]);
+  }, [id, versao]);
 
   const validacao = problema
-    ? (estadoAtual(problema.historicoEstados, TIPO_VALIDACAO) ?? "Pendente")
+    ? (estadoAtual(problema.historicoEstados, TIPO_VALIDACAO) ?? "PENDENTE")
     : null;
   const resolucao = problema
-    ? (estadoAtual(problema.historicoEstados, TIPO_RESOLUCAO) ?? "Não iniciada")
+    ? (estadoAtual(problema.historicoEstados, TIPO_RESOLUCAO) ?? "NAO_INICIADA")
     : null;
 
   const eventos = problema ? [...problema.historicoEstados].reverse() : [];
@@ -100,6 +119,26 @@ export default function DetalheOcorrencia() {
   const temLocalizacao =
     problema?.latitude != null && problema?.longitude != null;
 
+  const passo = problema ? PASSOS[resolucao] : null;
+  const validada = validacao === "VALIDADA";
+
+  const avancarEstado = async () => {
+    if (!passo) return;
+    setErroEstado("");
+    setAAvancar(true);
+    try {
+      await api(`/api/estado/${id}`, {
+        method: "PUT",
+        body: { nome_estado: passo.proximo },
+      });
+      setVersao((v) => v + 1);
+    } catch (e) {
+      setErroEstado(e.message);
+    } finally {
+      setAAvancar(false);
+    }
+  };
+  console.log({ validacao, resolucao, passo, validada });
   return (
     <div className="painel">
       <BarraLateralFuncionario />
@@ -111,7 +150,7 @@ export default function DetalheOcorrencia() {
           <div className="painel-topo">
             <div>
               <h2>Detalhe da ocorrência</h2>
-              <p className="painel-sub">As minhas ocorrências</p>
+              <p className="painel-sub">Ocorrências do departamento</p>
             </div>
           </div>
 
@@ -122,9 +161,9 @@ export default function DetalheOcorrencia() {
               <p className="auth-erro">{erro}</p>
               <button
                 className="btn-secundario"
-                onClick={() => navigate("/admin/Ocorrencias")}
+                onClick={() => navigate("/funcionario/ocorrencias")}
               >
-                Voltar às minhas ocorrências
+                Voltar às ocorrências
               </button>
             </>
           )}
@@ -183,7 +222,6 @@ export default function DetalheOcorrencia() {
                   {temLocalizacao ? (
                     <>
                       <Mapa
-                        className="mapa"
                         latitude={problema.latitude}
                         longitude={problema.longitude}
                       />
@@ -198,11 +236,40 @@ export default function DetalheOcorrencia() {
               </div>
 
               <div className="detalhe-coluna">
+                {validada && (
+                  <div className="cartao">
+                    <h3 className="cartao-titulo">Estado da resolução</h3>
+
+                    {passo ? (
+                      <>
+                        {erroEstado && (
+                          <p className="auth-erro">{erroEstado}</p>
+                        )}
+                        <div className="acoes-form">
+                          <button
+                            type="button"
+                            className="btn-auth btn-pequeno"
+                            disabled={aAvancar}
+                            onClick={avancarEstado}
+                          >
+                            {aAvancar ? "A guardar…" : passo.botao}
+                          </button>
+                        </div>
+                      </>
+                    ) : (
+                      <p className="painel-sub">
+                        Esta ocorrência está resolvida e já não pode ser
+                        alterada.
+                      </p>
+                    )}
+                  </div>
+                )}
+
                 <div className="cartao">
                   <h3 className="cartao-titulo">Histórico da ocorrência</h3>
 
                   <ul className="timeline">
-                    {eventos.map((h, i) => {
+                    {eventos.map((h) => {
                       const nome = h.estado.nome_estado;
                       return (
                         <li
@@ -211,10 +278,10 @@ export default function DetalheOcorrencia() {
                         >
                           <span className="timeline-ponto" />
                           <small>{formatarDataHora(h.data_hora)}</small>
-                          <strong>
-                            {TITULO_EVENTO[nome] ?? name(h.estado.nome_estado)}
-                          </strong>
-                          {i === 0 && <small>{utilizador?.nome}</small>}
+                          <strong>{TITULO_EVENTO[nome] ?? name(nome)}</strong>
+                          <small>
+                            {h.funcionario?.nome ?? problema.cidadao?.nome}
+                          </small>
                         </li>
                       );
                     })}
@@ -226,7 +293,7 @@ export default function DetalheOcorrencia() {
                   onClick={() => navigate("/funcionario/ocorrencias")}
                 >
                   <FiArrowLeft />
-                  Voltar às minhas ocorrências
+                  Voltar às ocorrências
                 </button>
               </div>
             </div>

@@ -4,7 +4,6 @@ import { FiArrowLeft, FiCheck, FiImage } from "react-icons/fi";
 import { api } from "../api.js";
 import BarraLateralAdmin from "../components/BarraLateralAdmin.jsx";
 import BarraTopo from "../components/BarraTopo.jsx";
-import { lerUtilizador } from "../utils/sessao.js";
 import MapaEscolha from "../components/MapaEscolha.jsx";
 
 const TIPO_VALIDACAO = "VALIDACAO";
@@ -79,7 +78,6 @@ function Mapa({ latitude, longitude }) {
 export default function DetalheOcorrencia() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const utilizador = lerUtilizador();
 
   const [problema, setProblema] = useState(null);
   const [aCarregar, setACarregar] = useState(true);
@@ -401,7 +399,7 @@ export default function DetalheOcorrencia() {
                   <h3 className="cartao-titulo">Histórico da ocorrência</h3>
 
                   <ul className="timeline">
-                    {eventos.map((h, i) => {
+                    {eventos.map((h) => {
                       const nome = h.estado.nome_estado;
                       return (
                         <li
@@ -410,10 +408,10 @@ export default function DetalheOcorrencia() {
                         >
                           <span className="timeline-ponto" />
                           <small>{formatarDataHora(h.data_hora)}</small>
-                          <strong>
-                            {TITULO_EVENTO[nome] ?? name(h.estado.nome_estado)}
-                          </strong>
-                          {i === 0 && <small>{utilizador?.nome}</small>}
+                          <strong>{TITULO_EVENTO[nome] ?? name(nome)}</strong>
+                          <small>
+                            {h.funcionario?.nome ?? problema.cidadao?.nome}
+                          </small>
                         </li>
                       );
                     })}
